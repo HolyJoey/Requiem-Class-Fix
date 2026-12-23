@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<title>Requiem class fix</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b93d0b'/%3E%3Cpath d='M16 33 28 45 49 21' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="Custom classes not saving in T6Requiem 2.5 on Android? How to fix it with any file manager.">
+<script>try{if(!localStorage.getItem('fovLang'))document.documentElement.classList.add('picking')}catch(e){document.documentElement.classList.add('picking')}</script>
+<style>
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#eef0f3; --text:#16181d; --muted:#5b6170;
+  --border:#d9dce3; --accent:#b93d0b; --accent-ink:#ffffff; --ok:#1f7a3a; --ok-bg:#e6f4ea;
+  --warn:#8a5a00; --warn-bg:#fff4d6; --err:#b42318; --err-bg:#fde8e7; --code-bg:#1b1e24; --code-text:#e8eaf0;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --surface:#171a20; --surface-2:#1f232b; --text:#e9ebf0; --muted:#9aa1b0;
+    --border:#2b303a; --accent:#ff7a3d; --accent-ink:#1a0d05; --ok:#5fd38a; --ok-bg:#12291b;
+    --warn:#f2c14e; --warn-bg:#2b2410; --err:#ff8a80; --err-bg:#331715; --code-bg:#0b0d10; --code-text:#e8eaf0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a20; --surface-2:#1f232b; --text:#e9ebf0; --muted:#9aa1b0;
+  --border:#2b303a; --accent:#ff7a3d; --accent-ink:#1a0d05; --ok:#5fd38a; --ok-bg:#12291b;
+  --warn:#f2c14e; --warn-bg:#2b2410; --err:#ff8a80; --err-bg:#331715; --code-bg:#0b0d10; --code-text:#e8eaf0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{margin-bottom:20px}
+h1{font-size:1.65rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.lede,.muted{color:var(--muted)}
+.lede{margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:16px 0}
+.card h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.card p{margin:0 0 12px}
+.card>:last-child{margin-bottom:0}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.85rem;font-weight:700;flex:none}
+.note{padding:12px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);margin-top:14px}
+.note code{background:transparent;padding:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+ol,ul{margin:0 0 12px;padding-left:1.3em}
+li{margin:6px 0}
+.name{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:10px;padding:8px 8px 8px 14px;margin:0 0 10px}
+.name code{background:transparent;padding:0;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font:inherit;cursor:pointer}
+.btn.secondary{flex:none;background:var(--surface-2);color:var(--text);border:1px solid var(--border);padding:8px 12px;font-size:.9rem;font-weight:550;min-height:44px}
+.btn:focus-visible,.lang:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{color:var(--muted);font-size:.88rem;margin-top:28px;border-top:1px solid var(--border);padding-top:16px}
+footer p{margin:0 0 8px}
+footer a{color:var(--accent)}
+html:not(.picking) #language{display:none}
+html.picking .wrap>:not(#language){display:none!important}
+.langpick{min-height:calc(100vh - 76px);min-height:calc(100dvh - 76px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.langpick h1{font-size:1.9rem}
+.langpick h2{font-size:1rem;font-weight:600;color:var(--muted);margin:0 0 22px;line-height:1.5}
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.lang{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 10px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.lang:hover,.lang.current{border-color:var(--accent)}
+.lang span{font-size:.9rem;line-height:1.25}
+.lang .flag{width:64px;height:42px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.headrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.langbtn{white-space:nowrap}
+@media (max-width:520px){h1{font-size:1.4rem}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="langpick" id="language" aria-labelledby="language-title">
+    <h1>Requiem class fix</h1>
+    <h2 id="language-title">Choose your language<br>Escolha seu idioma<br>Elige tu idioma</h2>
+    <div class="langs"><button type="button" class="lang" data-lang="en" lang="en"><svg viewBox="0 0 190 100" class="flag" aria-hidden="true"><rect width="190" height="100" fill="#b22234"/><path d="M0 11.54h190M0 26.92h190M0 42.31h190M0 57.69h190M0 73.08h190M0 88.46h190" stroke="#fff" stroke-width="7.69"/><rect width="76" height="53.85" fill="#3c3b6e"/><g fill="#fff"><circle cx="12" cy="10" r="3"/><circle cx="30" cy="10" r="3"/><circle cx="48" cy="10" r="3"/><circle cx="66" cy="10" r="3"/><circle cx="21" cy="21" r="3"/><circle cx="39" cy="21" r="3"/><circle cx="57" cy="21" r="3"/><circle cx="12" cy="32" r="3"/><circle cx="30" cy="32" r="3"/><circle cx="48" cy="32" r="3"/><circle cx="66" cy="32" r="3"/><circle cx="21" cy="43" r="3"/><circle cx="39" cy="43" r="3"/><circle cx="57" cy="43" r="3"/></g></svg><span>English</span></button><button type="button" class="lang" data-lang="pt" lang="pt-BR"><svg viewBox="0 0 20 14" class="flag" aria-hidden="true"><rect width="20" height="14" fill="#009c3b"/><path d="M1.7 7 10 1.4 18.3 7 10 12.6z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.5" fill="#002776"/><path d="M6.65 6.1q3.4-.9 6.8 1.3" stroke="#fff" stroke-width=".55" fill="none"/></svg><span>Português (Brasil)</span></button><button type="button" class="lang" data-lang="es" lang="es"><svg viewBox="0 0 30 20" class="flag" aria-hidden="true"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg><span>Español</span></button></div>
+  </section>
+  <header>
+    <div class="headrow"><h1 data-i18n="title">Requiem class fix</h1>
+      <button type="button" class="btn secondary langbtn" id="changeLang"><span aria-hidden="true">🌐</span> <span id="langName">English</span></button></div>
+    <p class="lede" data-i18n="lede">Custom classes go back to the old ones after you restart T6Requiem 2.5 on Android? This fixes it in about a minute with any file manager. No download, no patched game.</p>
+  </header>
+  <main>
+  <section class="card"><h2 data-i18n="who_h">Is this for you?</h2><ul><li data-i18n="who.0">You play <b>T6Requiem 2.5</b> on <b>Android</b>, in <b>Multiplayer</b>.</li><li data-i18n="who.1">You change a class, close the game, start it again, and the <b>old class is back</b>.</li></ul><p class="muted" data-i18n="who_n">Requiem on the Switch and older T6Requiem versions are not covered here.</p></section>
+  <section class="card"><h2><span class="step">1</span><span data-i18n="s1_h">Close the game</span></h2><p data-i18n="s1">Close T6Requiem completely: swipe it away from your recent apps.</p></section>
+  <section class="card"><h2><span class="step">2</span><span data-i18n="s2_h">Delete the old class files</span></h2><p data-i18n="s2">Open your file manager, go to your <b>game folder</b> (the one you picked in the T6Requiem launcher) and open the <code>players</code> folder. Delete these files. It is fine if some of them are not there:</p><ul><li><code>t6r_cac_mp.dat</code></li><li><code>t6r_cac_mp.dat.bak</code></li><li><code>t6r_cac_mp_unlockall.dat</code></li><li><code>t6r_cac_mp_unlockall.dat.bak</code></li></ul><p class="note" data-i18n="s2_w"><b>Do not delete <code>t6r_stats_mp.dat</code>.</b> That is your rank, XP and unlocks.</p></section>
+  <section class="card"><h2><span class="step">3</span><span data-i18n="s3_h">Make two folders</span></h2><p data-i18n="s3">Still in <code>players</code>, make two empty <b>folders</b> (not files) with exactly these names:</p><div class="name"><code>t6r_cac_mp.dat.tmp</code><button type="button" class="btn secondary" data-copy="t6r_cac_mp.dat.tmp" data-i18n="copy">Copy</button></div><div class="name"><code>t6r_cac_mp_unlockall<wbr>.dat.tmp</code><button type="button" class="btn secondary" data-copy="t6r_cac_mp_unlockall.dat.tmp" data-i18n="copy">Copy</button></div><p class="muted" data-i18n="s3_n">The names have to end in <code>.dat.tmp</code>. Leave the folders empty.</p></section>
+  <section class="card"><h2><span class="step">4</span><span data-i18n="s4_h">Set up your class again</span></h2><ol><li data-i18n="s4.0">Start Multiplayer and change your class.</li><li data-i18n="s4.1">Go back to the main menu and wait a few seconds.</li><li data-i18n="s4.2">Close the game completely and start it again. Your class should still be there.</li></ol></section>
+  <section class="card"><h2 data-i18n="no_h">Still not saving?</h2><ul><li data-i18n="no.0">Check that both are <b>folders</b> and the names match exactly.</li><li data-i18n="no.1">Check that <code>t6r_cac_mp.dat</code> is gone from <code>players</code>. If it came back, a folder name is wrong.</li><li data-i18n="no.2">Check that you are in the game folder the launcher uses, if you have more than one.</li></ul></section>
+  <section class="card"><h2 data-i18n="good_h">Good to know</h2><ul><li data-i18n="good.0"><b>Locked attachments and scorestreaks still get removed</b> when the game starts. That is a separate part of the game: unlock them first and they stay.</li><li data-i18n="good.1"><b>Normal and Unlock All share the same classes</b> with this fix.</li><li data-i18n="good.2"><b>Undo it:</b> delete the two folders. The game then works like before.</li><li data-i18n="good.3"><b>After a T6Requiem update that fixes this:</b> delete the two folders, because they could stop the game from saving classes the new way.</li></ul></section>
+  <section class="card"><h2 data-i18n="why_h">Why does this happen?</h2><p data-i18n="why">T6Requiem 2.5 keeps your classes in two places. When you change a class, only your normal profile is updated. When the game starts, it loads the second copy (<code>t6r_cac_mp.dat</code>) over it, so the old class comes back. A folder with the name of the temporary file stops the game from making that second copy, so it keeps the classes from your profile.</p><p class="muted" data-i18n="tested">Tested on one Samsung phone with T6Requiem 2.5: a changed gun and an unlocked attachment both stayed after a restart. Other phones should work the same way, but have not been tested yet.</p></section>
+  </main>
+  <footer><p data-i18n="foot">Unofficial fan page, not made by the T6Requiem developers.</p><p><a href="https://github.com/HolyJoey/Requiem-Class-Fix">GitHub</a> · <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases">T6Requiem</a> · <a href="https://holyjoey.github.io/Requiem-FOV-Patcher/">Requiem FOV Patcher</a></p></footer>
+</div>
+<script>
+(() => {
+  const T = {"en": {"title": "Requiem class fix", "lede": "Custom classes go back to the old ones after you restart T6Requiem 2.5 on Android? This fixes it in about a minute with any file manager. No download, no patched game.", "who_h": "Is this for you?", "who.0": "You play <b>T6Requiem 2.5</b> on <b>Android</b>, in <b>Multiplayer</b>.", "who.1": "You change a class, close the game, start it again, and the <b>old class is back</b>.", "who_n": "Requiem on the Switch and older T6Requiem versions are not covered here.", "s1_h": "Close the game", "s1": "Close T6Requiem completely: swipe it away from your recent apps.", "s2_h": "Delete the old class files", "s2": "Open your file manager, go to your <b>game folder</b> (the one you picked in the T6Requiem launcher) and open the <code>players</code> folder. Delete these files. It is fine if some of them are not there:", "s2_w": "<b>Do not delete <code>t6r_stats_mp.dat</code>.</b> That is your rank, XP and unlocks.", "s3_h": "Make two folders", "s3": "Still in <code>players</code>, make two empty <b>folders</b> (not files) with exactly these names:", "s3_n": "The names have to end in <code>.dat.tmp</code>. Leave the folders empty.", "s4_h": "Set up your class again", "s4.0": "Start Multiplayer and change your class.", "s4.1": "Go back to the main menu and wait a few seconds.", "s4.2": "Close the game completely and start it again. Your class should still be there.", "no_h": "Still not saving?", "no.0": "Check that both are <b>folders</b> and the names match exactly.", "no.1": "Check that <code>t6r_cac_mp.dat</code> is gone from <code>players</code>. If it came back, a folder name is wrong.", "no.2": "Check that you are in the game folder the launcher uses, if you have more than one.", "good_h": "Good to know", "good.0": "<b>Locked attachments and scorestreaks still get removed</b> when the game starts. That is a separate part of the game: unlock them first and they stay.", "good.1": "<b>Normal and Unlock All share the same classes</b> with this fix.", "good.2": "<b>Undo it:</b> delete the two folders. The game then works like before.", "good.3": "<b>After a T6Requiem update that fixes this:</b> delete the two folders, because they could stop the game from saving classes the new way.", "why_h": "Why does this happen?", "why": "T6Requiem 2.5 keeps your classes in two places. When you change a class, only your normal profile is updated. When the game starts, it loads the second copy (<code>t6r_cac_mp.dat</code>) over it, so the old class comes back. A folder with the name of the temporary file stops the game from making that second copy, so it keeps the classes from your profile.", "tested": "Tested on one Samsung phone with T6Requiem 2.5: a changed gun and an unlocked attachment both stayed after a restart. Other phones should work the same way, but have not been tested yet.", "copy": "Copy", "copied": "Copied", "foot": "Unofficial fan page, not made by the T6Requiem developers."}, "pt": {"title": "Correção de classes do Requiem", "lede": "As suas classes voltam a ser as antigas depois de reiniciar o T6Requiem 2.5 no Android? Isto resolve em cerca de um minuto com qualquer gerenciador de arquivos. Sem download e sem jogo modificado.", "who_h": "Isto é para você?", "who.0": "Você joga o <b>T6Requiem 2.5</b> no <b>Android</b>, no <b>Multiplayer</b>.", "who.1": "Você muda uma classe, fecha o jogo, abre de novo e a <b>classe antiga voltou</b>.", "who_n": "O Requiem no Switch e versões mais antigas do T6Requiem não são abordados aqui.", "s1_h": "Feche o jogo", "s1": "Feche o T6Requiem completamente: deslize-o para fora dos aplicativos recentes.", "s2_h": "Apague os arquivos de classe antigos", "s2": "Abra o seu gerenciador de arquivos, vá até a <b>pasta do jogo</b> (a que você escolheu no launcher do T6Requiem) e abra a pasta <code>players</code>. Apague estes arquivos. Não tem problema se algum deles não existir:", "s2_w": "<b>Não apague <code>t6r_stats_mp.dat</code>.</b> Nele ficam a sua patente, o seu XP e os seus desbloqueios.", "s3_h": "Crie duas pastas", "s3": "Ainda dentro de <code>players</code>, crie duas <b>pastas</b> vazias (não arquivos) com exatamente estes nomes:", "s3_n": "Os nomes precisam terminar em <code>.dat.tmp</code>. Deixe as pastas vazias.", "s4_h": "Monte a sua classe de novo", "s4.0": "Abra o Multiplayer e mude a sua classe.", "s4.1": "Volte ao menu principal e espere alguns segundos.", "s4.2": "Feche o jogo completamente e abra de novo. A sua classe deve continuar lá.", "no_h": "Ainda não salva?", "no.0": "Confira se as duas são <b>pastas</b> e se os nomes estão exatamente iguais.", "no.1": "Confira se <code>t6r_cac_mp.dat</code> não está mais em <code>players</code>. Se ele voltou, o nome de uma pasta está errado.", "no.2": "Se você tem mais de uma pasta do jogo, confira se está na que o launcher usa.", "good_h": "Bom saber", "good.0": "<b>Acessórios e scorestreaks bloqueados continuam sendo removidos</b> quando o jogo inicia. Isso é outra parte do jogo: desbloqueie-os primeiro e eles ficam.", "good.1": "<b>O modo normal e o Unlock All usam as mesmas classes</b> com esta correção.", "good.2": "<b>Para desfazer:</b> apague as duas pastas. O jogo volta a funcionar como antes.", "good.3": "<b>Depois de uma atualização do T6Requiem que corrija isto:</b> apague as duas pastas, porque elas podem impedir o jogo de salvar as classes do jeito novo.", "why_h": "Por que isso acontece?", "why": "O T6Requiem 2.5 guarda as suas classes em dois lugares. Quando você muda uma classe, só o seu perfil normal é atualizado. Quando o jogo inicia, ele carrega a segunda cópia (<code>t6r_cac_mp.dat</code>) por cima, e a classe antiga volta. Uma pasta com o nome do arquivo temporário impede o jogo de criar essa segunda cópia, então ele mantém as classes do seu perfil.", "tested": "Testado em um celular Samsung com o T6Requiem 2.5: uma arma trocada e um acessório desbloqueado continuaram lá depois de reiniciar. Deve funcionar do mesmo jeito em outros celulares, mas isso ainda não foi testado.", "copy": "Copiar", "copied": "Copiado", "foot": "Página de fã não oficial, não feita pelos desenvolvedores do T6Requiem."}, "es": {"title": "Arreglo de clases de Requiem", "lede": "¿Tus clases vuelven a ser las antiguas al reiniciar T6Requiem 2.5 en Android? Esto lo arregla en un minuto, más o menos, con cualquier gestor de archivos. Sin descargas y sin modificar el juego.", "who_h": "¿Es para ti?", "who.0": "Juegas a <b>T6Requiem 2.5</b> en <b>Android</b>, en <b>Multijugador</b>.", "who.1": "Cambias una clase, cierras el juego, lo abres otra vez y <b>vuelve la clase antigua</b>.", "who_n": "Requiem en la Switch y las versiones anteriores de T6Requiem no se tratan aquí.", "s1_h": "Cierra el juego", "s1": "Cierra T6Requiem del todo: deslízalo fuera de las aplicaciones recientes.", "s2_h": "Borra los archivos de clases antiguos", "s2": "Abre tu gestor de archivos, ve a la <b>carpeta del juego</b> (la que elegiste en el launcher de T6Requiem) y abre la carpeta <code>players</code>. Borra estos archivos. No pasa nada si falta alguno:", "s2_w": "<b>No borres <code>t6r_stats_mp.dat</code>.</b> Ahí están tu rango, tu XP y tus desbloqueos.", "s3_h": "Crea dos carpetas", "s3": "Sin salir de <code>players</code>, crea dos <b>carpetas</b> vacías (no archivos) con exactamente estos nombres:", "s3_n": "Los nombres tienen que terminar en <code>.dat.tmp</code>. Deja las carpetas vacías.", "s4_h": "Configura tu clase otra vez", "s4.0": "Abre el Multijugador y cambia tu clase.", "s4.1": "Vuelve al menú principal y espera unos segundos.", "s4.2": "Cierra el juego del todo y ábrelo otra vez. Tu clase debería seguir ahí.", "no_h": "¿Sigue sin guardarse?", "no.0": "Comprueba que las dos son <b>carpetas</b> y que los nombres coinciden exactamente.", "no.1": "Comprueba que <code>t6r_cac_mp.dat</code> ya no está en <code>players</code>. Si ha vuelto, el nombre de una carpeta está mal.", "no.2": "Si tienes más de una carpeta del juego, comprueba que estás en la que usa el launcher.", "good_h": "Conviene saber", "good.0": "<b>Los accesorios y las rachas de puntos bloqueados se siguen quitando</b> al iniciar el juego. Es otra parte del juego: desbloquéalos primero y se quedan.", "good.1": "<b>El modo normal y Unlock All comparten las mismas clases</b> con este arreglo.", "good.2": "<b>Para deshacerlo:</b> borra las dos carpetas. El juego vuelve a funcionar como antes.", "good.3": "<b>Después de una actualización de T6Requiem que arregle esto:</b> borra las dos carpetas, porque podrían impedir que el juego guarde las clases de la forma nueva.", "why_h": "¿Por qué pasa esto?", "why": "T6Requiem 2.5 guarda tus clases en dos sitios. Cuando cambias una clase, solo se actualiza tu perfil normal. Al iniciar, el juego carga encima la segunda copia (<code>t6r_cac_mp.dat</code>) y vuelve la clase antigua. Una carpeta con el nombre del archivo temporal impide que el juego cree esa segunda copia, así que conserva las clases de tu perfil.", "tested": "Probado en un móvil Samsung con T6Requiem 2.5: un arma cambiada y un accesorio desbloqueado siguieron ahí tras reiniciar. Debería funcionar igual en otros móviles, pero aún no se ha probado.", "copy": "Copiar", "copied": "Copiado", "foot": "Página de fans no oficial, no hecha por los desarrolladores de T6Requiem."}};
+  const LANGS = {en:['en','English'], pt:['pt-BR','Português'], es:['es','Español']};
+  const KEY = 'fovLang'; // shared with the FOV patcher page, so the language carries over
+  const root = document.documentElement;
+  let lang = 'en';
+  const saved = () => { try { const v = localStorage.getItem(KEY); return LANGS[v] ? v : null; } catch { return null; } };
+  function apply(l) {
+    lang = l; root.lang = LANGS[l][0]; document.title = T[l].title;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = T[l][el.dataset.i18n]; });
+    document.getElementById('langName').textContent = LANGS[l][1];
+    document.querySelectorAll('.lang').forEach(b => b.classList.toggle('current', b.dataset.lang === l));
+  }
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  apply(saved() || (LANGS[nav] ? nav : 'en'));
+  root.classList.toggle('picking', !saved());
+  document.querySelectorAll('.lang').forEach(b => b.addEventListener('click', () => {
+    try { localStorage.setItem(KEY, b.dataset.lang); } catch {}
+    apply(b.dataset.lang); root.classList.remove('picking'); scrollTo(0, 0);
+  }));
+  document.getElementById('changeLang').addEventListener('click', () => { root.classList.add('picking'); scrollTo(0, 0); });
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch {
+      const r = document.createRange(); r.selectNodeContents(b.previousElementSibling);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r); if (!document.execCommand('copy')) return;
+    }
+    b.textContent = T[lang].copied; setTimeout(() => { b.textContent = T[lang].copy; }, 1500);
+  }));
+})();
+</script>
+</body>
+</html>
