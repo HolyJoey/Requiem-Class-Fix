@@ -1,7 +1,9 @@
-# Requiem Class Fix
+# Temporary Requiem Class Fix
 
 A small guide page for [T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK) 2.5 on Android, where custom
 classes in Multiplayer go back to the old ones after you restart the game.
+
+**This is a temporary fix** until T6Requiem fixes it. After that update, delete the two folders again.
 
 **Open the guide:** https://holyjoey.github.io/Requiem-Class-Fix/ (English, Português (Brasil), Español)
 
